@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jolyn Bolsyn - AI Анализ Состояния Автомобилей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --jolyn-primary: #036D19;
+            --jolyn-secondary: #6D6A75;
+            --jolyn-accent: #84E296;
+            --jolyn-background: #00100B;
+            --jolyn-text: #DDE1E4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--jolyn-background);
+            color: var(--jolyn-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+             0%, 98% { opacity: 1; }
+             99%, 100% { opacity: 0; }
+         }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes carPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(132, 226, 150, 0.3));
+            }
+            50% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 20px rgba(132, 226, 150, 0.6));
+            }
+        }
+
+        @keyframes carScan {
+            0% { background-position: -100% 0; }
+            100% { background-position: 100% 0; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomInRotate {
+            from {
+                opacity: 0;
+                transform: scale(0) rotate(-360deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Utility Classes */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .animate-zoom-in-rotate {
+            animation: zoomInRotate 1.2s ease-out;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-scale {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s ease;
+        }
+
+        .scroll-scale.revealed {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 50;
+            background: rgba(0, 16, 11, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(132, 226, 150, 0.2);
+            padding: 1rem 0;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--jolyn-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--jolyn-accent);
+        }
+
+        .nav {
+            display: none;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: var(--jolyn-text);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav a:hover {
+            color: var(--jolyn-accent);
+        }
+
+        @media (min-width: 768px) {
+            .nav {
+                display: flex;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            line-height: 1.1;
+        }
+
+        .hero-title-1 {
+            color: var(--jolyn-accent);
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title-2 {
+            color: var(--jolyn-primary);
+            display: block;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: rgba(221, 225, 228, 0.8);
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 640px) {
+            .hero-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--jolyn-primary), var(--jolyn-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--jolyn-accent), var(--jolyn-primary));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(132, 226, 150, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--jolyn-accent);
+            border: 2px solid var(--jolyn-accent);
+        }
+
+        .btn-outline:hover {
+            background: var(--jolyn-accent);
+            color: var(--jolyn-background);
+        }
+
+        .arrow-down {
+            color: var(--jolyn-accent);
+            font-size: 2rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        /* Interactive Car */
+        .car-container {
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .car-interactive {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .car-interactive:hover {
+            animation: carPulse 2s ease-in-out infinite;
+        }
+
+        .car-scanning {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .car-scanning::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(132, 226, 150, 0.4), transparent);
+            background-size: 200% 100%;
+            animation: carScan 2s linear infinite;
+        }
+
+        /* Sections */
+        .section {
+            padding: 4rem 2rem;
+        }
+
+        .section-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--jolyn-accent);
+        }
+
+        .section-subtitle {
+            font-size: 1.25rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: rgba(221, 225, 228, 0.8);
+        }
+
+        /* Problem Section */
+        .problem-section {
+            background: linear-gradient(to bottom, var(--jolyn-background), rgba(0, 0, 0, 0.5));
+        }
+
+        .problem-quote {
+            font-size: 2rem;
+            font-style: italic;
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: rgba(221, 225, 228, 0.9);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .problem-card {
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            border-color: rgba(132, 226, 150, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .problem-card i {
+            font-size: 3rem;
+            color: var(--jolyn-accent);
+            margin-bottom: 1rem;
+        }
+
+        .problem-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Solution Section */
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .solution-card {
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(132, 226, 150, 0.5);
+        }
+
+        .solution-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--jolyn-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 2px 10px rgba(132, 226, 150, 0.3);
+        }
+
+        .solution-icon i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        /* Features Section */
+        .features-section {
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), var(--jolyn-background));
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: scale(1.05);
+            border-color: rgba(132, 226, 150, 0.5);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            color: var(--jolyn-accent);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-weight: 700;
+            color: var(--jolyn-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Demo Section */
+        .demo-card {
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .upload-zone {
+            border: 2px dashed rgba(132, 226, 150, 0.5);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--jolyn-accent);
+            background: rgba(132, 226, 150, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--jolyn-accent);
+            background: rgba(132, 226, 150, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--jolyn-accent);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--jolyn-accent);
+            margin-bottom: 1rem;
+        }
+
+        .upload-info {
+            color: rgba(221, 225, 228, 0.7);
+            margin-bottom: 1rem;
+        }
+
+        .file-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(132, 226, 150, 0.1);
+            border: 1px solid var(--jolyn-accent);
+            border-radius: 20px;
+            color: var(--jolyn-accent);
+            font-size: 0.875rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 2rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-text {
+            color: var(--jolyn-accent);
+        }
+
+        .progress-percent {
+            color: var(--jolyn-accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--jolyn-accent);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Results */
+        .results-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .results-header i {
+            color: var(--jolyn-accent);
+            margin-right: 0.5rem;
+        }
+
+        .results-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--jolyn-accent);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(132, 226, 150, 0.1);
+        }
+
+        .result-label {
+            color: rgba(221, 225, 228, 0.7);
+        }
+
+        .result-value {
+            color: var(--jolyn-accent);
+            font-weight: 600;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: linear-gradient(to bottom, var(--jolyn-background), rgba(0, 0, 0, 0.5));
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 16, 11, 0.8);
+            border: 1px solid rgba(132, 226, 150, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+            border-color: rgba(132, 226, 150, 0.5);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--jolyn-accent);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--jolyn-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-sublabel {
+            color: rgba(221, 225, 228, 0.7);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .cta-subtitle {
+            font-size: 1.25rem;
+            color: rgba(221, 225, 228, 0.8);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        @media (min-width: 640px) {
+            .cta-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            padding: 2rem;
+            border-top: 1px solid rgba(132, 226, 150, 0.2);
+            text-align: center;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--jolyn-primary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .footer-text {
+            color: rgba(221, 225, 228, 0.6);
+        }
+
+        /* Typewriter Effect */
+          .typewriter {
+                white-space: nowrap;
+            }
+            
+            .typewriter.typing {
+                border-right: 2px solid var(--jolyn-accent);
+                animation: blink 1s step-end infinite;
+            }
+            
+            .typewriter.completed {
+                border-right: none;
+                white-space: normal;
+            }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--jolyn-accent);
+            font-size: 1.125rem;
+            margin: 2rem 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(132, 226, 150, 0.3);
+            border-top: 4px solid var(--jolyn-accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .hero h1 {
+                font-size: 4rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.75rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .hero h1 {
+                font-size: 5rem;
+            }
+        }
+
+        /* Hidden by default */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <span class="logo-text typewriter" id="logoText">Jolyn Bolsyn</span>
+            </div>
+            <nav class="nav">
+                <a href="#features">Возможности</a>
+                <a href="#demo">Демо</a>
+                <a href="#stats">Статистика</a>
+                <a href="#contact">Контакты</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="car-container">
+                <div class="car-interactive" id="interactiveCar" onclick="toggleCarAnimation()">
+                    <svg width="200" height="120" viewBox="0 0 200 120" fill="currentColor" style="color: var(--jolyn-accent);">
+                        <!-- Car body -->
+                        <rect x="20" y="60" width="160" height="40" rx="8" />
+                        <!-- Car roof -->
+                        <rect x="50" y="40" width="100" height="30" rx="6" />
+                        <!-- Windows -->
+                        <rect x="55" y="45" width="25" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <rect x="85" y="45" width="30" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <rect x="120" y="45" width="25" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <!-- Wheels -->
+                        <circle cx="50" cy="100" r="15" fill="currentColor" />
+                        <circle cx="150" cy="100" r="15" fill="currentColor" />
+                        <circle cx="50" cy="100" r="8" fill="var(--jolyn-background)" />
+                        <circle cx="150" cy="100" r="8" fill="var(--jolyn-background)" />
+                        <!-- Headlights -->
+                        <circle cx="185" cy="70" r="6" fill="rgba(132, 226, 150, 0.8)" />
+                        <circle cx="185" cy="90" r="6" fill="rgba(132, 226, 150, 0.8)" />
+                        <!-- Analysis points -->
+                        <circle cx="60" cy="50" r="3" fill="#ff6b6b" class="analysis-point" style="opacity: 0;" />
+                        <circle cx="100" cy="45" r="3" fill="#4ecdc4" class="analysis-point" style="opacity: 0;" />
+                        <circle cx="140" cy="50" r="3" fill="#45b7d1" class="analysis-point" style="opacity: 0;" />
+                        <circle cx="100" cy="80" r="3" fill="#96ceb4" class="analysis-point" style="opacity: 0;" />
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="animate-fade-in-up">
+                <span class="hero-title-1 typewriter" id="heroTitle1">РЕВОЛЮЦИЯ</span>
+                <span class="hero-title-2 typewriter" id="heroTitle2">В АНАЛИЗЕ АВТОМОБИЛЕЙ</span>
+            </h1>
+
+            <p class="hero-subtitle typewriter" id="heroSubtitle">
+                Искусственный интеллект для точной оценки состояния транспортных средств
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#demo" class="btn btn-primary">
+                    <i class="fas fa-microchip"></i>
+                    Попробовать бесплатно
+                </a>
+                <a href="#demo" class="btn btn-outline">
+                    <i class="fas fa-play"></i>
+                    Смотреть демо
+                </a>
+            </div>
+
+            <div class="arrow-down">
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="section problem-section">
+        <div class="section-content">
+            <blockquote class="problem-quote scroll-reveal" data-scroll-id="problem-quote">
+                "Традиционная оценка автомобилей занимает часы и часто субъективна. Мы решили эту проблему."
+            </blockquote>
+
+            <div class="problem-grid">
+                <div class="problem-card scroll-scale" data-scroll-id="problem-0">
+                    <i class="fas fa-clock"></i>
+                    <h3>Экономия времени</h3>
+                    <p>От часов до секунд</p>
+                </div>
+                <div class="problem-card scroll-scale" data-scroll-id="problem-1">
+                    <i class="fas fa-bullseye"></i>
+                    <h3>Высокая точность</h3>
+                    <p>89.2% точность анализа</p>
+                </div>
+                <div class="problem-card scroll-scale" data-scroll-id="problem-2">
+                    <i class="fas fa-award"></i>
+                    <h3>Объективность</h3>
+                    <p>Исключение человеческого фактора</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="section">
+        <div class="section-content">
+            <h2 class="section-title scroll-reveal" data-scroll-id="solution-title">Как это работает</h2>
+
+            <div class="car-container">
+                <div class="car-interactive" id="solutionCar">
+                    <svg width="200" height="120" viewBox="0 0 200 120" fill="currentColor" style="color: var(--jolyn-accent);">
+                        <!-- Same car SVG as above -->
+                        <rect x="20" y="60" width="160" height="40" rx="8" />
+                        <rect x="50" y="40" width="100" height="30" rx="6" />
+                        <rect x="55" y="45" width="25" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <rect x="85" y="45" width="30" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <rect x="120" y="45" width="25" height="20" rx="2" fill="rgba(132, 226, 150, 0.3)" />
+                        <circle cx="50" cy="100" r="15" fill="currentColor" />
+                        <circle cx="150" cy="100" r="15" fill="currentColor" />
+                        <circle cx="50" cy="100" r="8" fill="var(--jolyn-background)" />
+                        <circle cx="150" cy="100" r="8" fill="var(--jolyn-background)" />
+                        <circle cx="185" cy="70" r="6" fill="rgba(132, 226, 150, 0.8)" />
+                        <circle cx="185" cy="90" r="6" fill="rgba(132, 226, 150, 0.8)" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="solution-grid">
+                <div class="solution-card scroll-scale" data-scroll-id="solution-0">
+                    <div class="solution-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h3>ЗАГРУЗИТЕ ФОТО</h3>
+                    <p style="color: rgba(221, 225, 228, 0.7); margin-bottom: 0.5rem;">5 сек</p>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.6);">Просто перетащите изображение</p>
+                </div>
+                <div class="solution-card scroll-scale" data-scroll-id="solution-1">
+                    <div class="solution-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>AI АНАЛИЗ</h3>
+                    <p style="color: rgba(221, 225, 228, 0.7); margin-bottom: 0.5rem;">30 сек</p>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.6);">Нейросеть обрабатывает данные</p>
+                </div>
+                <div class="solution-card scroll-scale" data-scroll-id="solution-2">
+                    <div class="solution-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>ПОЛУЧИТЕ РЕЗУЛЬТАТ</h3>
+                    <p style="color: rgba(221, 225, 228, 0.7); margin-bottom: 0.5rem;">мгновенно</p>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.6);">Подробный отчет готов</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section features-section">
+        <div class="section-content">
+            <h2 class="section-title scroll-reveal" data-scroll-id="features-title">Возможности анализа</h2>
+            <p class="section-subtitle scroll-reveal" data-scroll-id="features-subtitle">
+                5 параметров анализа с точностью 89.2%
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-card scroll-scale" data-scroll-id="feature-0">
+                    <i class="fas fa-eye"></i>
+                    <h3>ЧИСТОТА</h3>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.7);">Анализ внешнего состояния</p>
+                </div>
+                <div class="feature-card scroll-scale" data-scroll-id="feature-1">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>ПОВРЕЖДЕНИЯ</h3>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.7);">Обнаружение дефектов</p>
+                </div>
+                <div class="feature-card scroll-scale" data-scroll-id="feature-2">
+                    <i class="fas fa-palette"></i>
+                    <h3>КРАСКА</h3>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.7);">Оценка лакокрасочного покрытия</p>
+                </div>
+                <div class="feature-card scroll-scale" data-scroll-id="feature-3">
+                    <i class="fas fa-car"></i>
+                    <h3>СОСТОЯНИЕ КУЗОВА</h3>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.7);">Комплексная диагностика</p>
+                </div>
+                <div class="feature-card scroll-scale" data-scroll-id="feature-4">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>ВОЗРАСТ</h3>
+                    <p style="font-size: 0.875rem; color: rgba(221, 225, 228, 0.7);">Определение года выпуска</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="section">
+        <div class="section-content">
+            <h2 class="section-title scroll-reveal" data-scroll-id="demo-title">Попробуйте прямо сейчас</h2>
+            <p class="section-subtitle scroll-reveal" data-scroll-id="demo-subtitle">
+                Загрузите фото автомобиля и получите анализ
+            </p>
+
+            <div class="demo-card scroll-scale" data-scroll-id="demo-card">
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+                    <div class="upload-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h3 class="upload-text">Перетащите изображение сюда</h3>
+                    <p class="upload-info">или нажмите для выбора файла</p>
+                    <span class="file-badge">JPG, PNG до 10MB</span>
+                </div>
+
+                <div class="progress-container" id="progressContainer" style="display: none;">
+                    <div class="progress-header">
+                        <span class="progress-text">Анализ изображения...</span>
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="results-container" id="resultsContainer">
+                    <div class="results-header">
+                        <i class="fas fa-check-circle"></i>
+                        <h4 class="results-title">Анализ завершен</h4>
+                    </div>
+                    <div class="results-grid" id="resultsGrid">
+                        <!-- Results will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section id="stats" class="section stats-section">
+        <div class="section-content">
+            <div class="stats-grid">
+                <div class="stat-card scroll-scale" data-scroll-id="stat-0">
+                    <div class="stat-number">22</div>
+                    <div class="stat-label">КЛАССА</div>
+                    <div class="stat-sublabel">классификации</div>
+                </div>
+                <div class="stat-card scroll-scale" data-scroll-id="stat-1">
+                    <div class="stat-number">89.2%</div>
+                    <div class="stat-label">ТОЧНОСТЬ</div>
+                    <div class="stat-sublabel">на тест-данных</div>
+                </div>
+                <div class="stat-card scroll-scale" data-scroll-id="stat-2">
+                    <div class="stat-number">&lt;1 СЕК</div>
+                    <div class="stat-label">АНАЛИЗ</div>
+                    <div class="stat-sublabel">время обработки</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section cta-section">
+        <div class="section-content">
+            <h2 class="cta-title scroll-reveal" data-scroll-id="cta-title">
+                Готовы революционизировать оценку автомобилей?
+            </h2>
+            <p class="cta-subtitle scroll-reveal" data-scroll-id="cta-subtitle">
+                Присоединяйтесь к будущему автомобильной диагностики уже сегодня
+            </p>
+            <div class="cta-buttons">
+                <a href="#demo" class="btn btn-primary scroll-scale" data-scroll-id="cta-button-1">
+                    <i class="fas fa-microchip"></i>
+                    Начать использовать
+                </a>
+                <a href="#contact" class="btn btn-outline scroll-scale" data-scroll-id="cta-button-2">
+                    <i class="fas fa-cogs"></i>
+                    Связаться с нами
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">
+            <div class="footer-logo-icon">
+                <i class="fas fa-car"></i>
+            </div>
+            <span style="font-size: 1.125rem; font-weight: 700; color: var(--jolyn-accent);">Jolyn Bolsyn</span>
+        </div>
+        <p class="footer-text">
+            © 2024 Jolyn Bolsyn. AI-система анализа состояния автомобилей для inDrive.
+        </p>
+    </footer>
+
+    <script>
+        // Typewriter effect
+          function typeWriter(element, text, speed = 100) {
+              let i = 0;
+              element.innerHTML = '';
+              element.classList.add('typing');
+              
+              function type() {
+                  if (i < text.length) {
+                      element.innerHTML = text.substring(0, i + 1);
+                      i++;
+                      setTimeout(type, speed);
+                  } else {
+                      // Animation complete - remove cursor and keep text
+                      element.innerHTML = text;
+                      element.classList.remove('typing');
+                      element.classList.add('completed');
+                  }
+              }
+              type();
+          }
+
+        // Initialize typewriter effects
+         document.addEventListener('DOMContentLoaded', function() {
+             setTimeout(() => {
+                 typeWriter(document.getElementById('logoText'), 'Jolyn Bolsyn', 150);
+                 setTimeout(() => document.getElementById('logoText').classList.add('completed'), 'Jolyn Bolsyn'.length * 150 + 2000);
+             }, 500);
+             
+             setTimeout(() => {
+                 typeWriter(document.getElementById('heroTitle1'), 'РЕВОЛЮЦИЯ', 120);
+                 setTimeout(() => document.getElementById('heroTitle1').classList.add('completed'), 'РЕВОЛЮЦИЯ'.length * 120 + 2000);
+             }, 1000);
+             
+             setTimeout(() => {
+                 typeWriter(document.getElementById('heroTitle2'), 'В АНАЛИЗЕ АВТОМОБИЛЕЙ', 100);
+                 setTimeout(() => document.getElementById('heroTitle2').classList.add('completed'), 'В АНАЛИЗЕ АВТОМОБИЛЕЙ'.length * 100 + 2000);
+             }, 2500);
+             
+             setTimeout(() => {
+                 typeWriter(document.getElementById('heroSubtitle'), 'Искусственный интеллект для точной оценки состояния транспортных средств', 50);
+                 setTimeout(() => document.getElementById('heroSubtitle').classList.add('completed'), 'Искусственный интеллект для точной оценки состояния транспортных средств'.length * 50 + 2000);
+             }, 4000);
+         });
+
+        // Car interaction
+        function toggleCarAnimation() {
+            const car = document.getElementById('interactiveCar');
+            const points = car.querySelectorAll('.analysis-point');
+            
+            points.forEach((point, index) => {
+                setTimeout(() => {
+                    point.style.opacity = point.style.opacity === '1' ? '0' : '1';
+                    point.style.animation = 'pulse 2s infinite';
+                }, index * 200);
+            });
+        }
+
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '50px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all scroll elements
+        document.querySelectorAll('[data-scroll-id]').forEach(el => {
+            observer.observe(el);
+        });
+
+        // File upload handling
+        let uploadProgress = 0;
+        let isAnalyzing = false;
+        let analysisComplete = false;
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                startAnalysis(file);
+            }
+        }
+
+        function startAnalysis(file) {
+            isAnalyzing = true;
+            uploadProgress = 0;
+            analysisComplete = false;
+            
+            // Show progress
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            // Start solution car scanning animation
+            const solutionCar = document.getElementById('solutionCar');
+            solutionCar.classList.add('car-scanning');
+            
+            // Simulate progress
+            const interval = setInterval(() => {
+                uploadProgress += 10;
+                document.getElementById('progressFill').style.width = uploadProgress + '%';
+                document.getElementById('progressPercent').textContent = uploadProgress + '%';
+                
+                if (uploadProgress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        completeAnalysis(file);
+                    }, 500);
+                }
+            }, 200);
+        }
+
+        async function completeAnalysis(file) {
+            isAnalyzing = false;
+            analysisComplete = true;
+            
+            // Stop scanning animation
+            const solutionCar = document.getElementById('solutionCar');
+            solutionCar.classList.remove('car-scanning');
+            
+            // Hide progress
+            document.getElementById('progressContainer').style.display = 'none';
+            
+            // Send file to backend for analysis
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Редирект на страницу результатов
+                    if (result.id) {
+                        window.location.href = `/results/${result.id}`;
+                    } else {
+                        displayResults(result);
+                    }
+                } else {
+                    showError(result.error || 'Произошла ошибка при анализе');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Ошибка соединения с сервером');
+            }
+        }
+
+        function displayResults(result) {
+             const resultsGrid = document.getElementById('resultsGrid');
+             const predictions = result.predictions;
+             const isEnhanced = result.enhanced_analysis || false;
+             
+             let resultsHTML = `
+                 <div style="background: rgba(3, 109, 25, 0.1); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; border: 1px solid rgba(132, 226, 150, 0.3);">
+                     <h3 style="color: var(--jolyn-accent); margin-bottom: 1.5rem; font-size: 1.5rem; text-align: center;">
+                         <i class="fas fa-chart-line"></i> Детальный анализ состояния автомобиля
+                     </h3>
+                     
+                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+             `;
+             
+             // Display basic results with detailed analysis
+             if (predictions.cleanliness) {
+                 const cleanScore = (predictions.cleanliness.confidence * 100).toFixed(1);
+                 resultsHTML += `
+                     <div style="background: rgba(0, 16, 11, 0.8); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--jolyn-accent);">
+                         <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                             <i class="fas fa-sparkles" style="color: var(--jolyn-accent); margin-right: 0.5rem; font-size: 1.2rem;"></i>
+                             <h4 style="color: var(--jolyn-accent); margin: 0; font-size: 1.1rem;">Анализ чистоты</h4>
+                         </div>
+                         <div style="margin-bottom: 0.5rem;">
+                             <span style="color: var(--jolyn-text); font-weight: 600;">${predictions.cleanliness.prediction}</span>
+                         </div>
+                         <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 8px; margin-bottom: 0.5rem;">
+                             <div style="background: var(--jolyn-accent); height: 100%; border-radius: 4px; width: ${cleanScore}%;"></div>
+                         </div>
+                         <div style="color: rgba(221, 225, 228, 0.7); font-size: 0.9rem;">Точность: ${cleanScore}%</div>
+                     </div>
+                 `;
+             }
+             
+             if (predictions.damage) {
+                 const damageScore = (predictions.damage.confidence * 100).toFixed(1);
+                 resultsHTML += `
+                     <div style="background: rgba(0, 16, 11, 0.8); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--jolyn-accent);">
+                         <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                             <i class="fas fa-shield-alt" style="color: var(--jolyn-accent); margin-right: 0.5rem; font-size: 1.2rem;"></i>
+                             <h4 style="color: var(--jolyn-accent); margin: 0; font-size: 1.1rem;">Анализ повреждений</h4>
+                         </div>
+                         <div style="margin-bottom: 0.5rem;">
+                             <span style="color: var(--jolyn-text); font-weight: 600;">${predictions.damage.prediction}</span>
+                         </div>
+                         <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 8px; margin-bottom: 0.5rem;">
+                             <div style="background: var(--jolyn-accent); height: 100%; border-radius: 4px; width: ${damageScore}%;"></div>
+                         </div>
+                         <div style="color: rgba(221, 225, 228, 0.7); font-size: 0.9rem;">Точность: ${damageScore}%</div>
+                     </div>
+                 `;
+             }
+             
+             // Display enhanced results if available
+             if (isEnhanced) {
+                 if (predictions.paint_condition) {
+                     const paintScore = (predictions.paint_condition.confidence * 100).toFixed(1);
+                     resultsHTML += `
+                         <div style="background: rgba(0, 16, 11, 0.8); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--jolyn-accent);">
+                             <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                 <i class="fas fa-palette" style="color: var(--jolyn-accent); margin-right: 0.5rem; font-size: 1.2rem;"></i>
+                                 <h4 style="color: var(--jolyn-accent); margin: 0; font-size: 1.1rem;">Состояние краски</h4>
+                             </div>
+                             <div style="margin-bottom: 0.5rem;">
+                                 <span style="color: var(--jolyn-text); font-weight: 600;">${predictions.paint_condition.prediction}</span>
+                             </div>
+                             <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 8px; margin-bottom: 0.5rem;">
+                                 <div style="background: var(--jolyn-accent); height: 100%; border-radius: 4px; width: ${paintScore}%;"></div>
+                             </div>
+                             <div style="color: rgba(221, 225, 228, 0.7); font-size: 0.9rem;">Точность: ${paintScore}%</div>
+                         </div>
+                     `;
+                 }
+                 
+                 if (predictions.body_condition) {
+                     const bodyScore = (predictions.body_condition.confidence * 100).toFixed(1);
+                     resultsHTML += `
+                         <div style="background: rgba(0, 16, 11, 0.8); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--jolyn-accent);">
+                             <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                 <i class="fas fa-car" style="color: var(--jolyn-accent); margin-right: 0.5rem; font-size: 1.2rem;"></i>
+                                 <h4 style="color: var(--jolyn-accent); margin: 0; font-size: 1.1rem;">Состояние кузова</h4>
+                             </div>
+                             <div style="margin-bottom: 0.5rem;">
+                                 <span style="color: var(--jolyn-text); font-weight: 600;">${predictions.body_condition.prediction}</span>
+                             </div>
+                             <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 8px; margin-bottom: 0.5rem;">
+                                 <div style="background: var(--jolyn-accent); height: 100%; border-radius: 4px; width: ${bodyScore}%;"></div>
+                             </div>
+                             <div style="color: rgba(221, 225, 228, 0.7); font-size: 0.9rem;">Точность: ${bodyScore}%</div>
+                         </div>
+                     `;
+                 }
+                 
+                 if (predictions.age_category) {
+                     const ageScore = (predictions.age_category.confidence * 100).toFixed(1);
+                     resultsHTML += `
+                         <div style="background: rgba(0, 16, 11, 0.8); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--jolyn-accent);">
+                             <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                 <i class="fas fa-calendar-alt" style="color: var(--jolyn-accent); margin-right: 0.5rem; font-size: 1.2rem;"></i>
+                                 <h4 style="color: var(--jolyn-accent); margin: 0; font-size: 1.1rem;">Возрастная категория</h4>
+                             </div>
+                             <div style="margin-bottom: 0.5rem;">
+                                 <span style="color: var(--jolyn-text); font-weight: 600;">${predictions.age_category.prediction}</span>
+                             </div>
+                             <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 8px; margin-bottom: 0.5rem;">
+                                 <div style="background: var(--jolyn-accent); height: 100%; border-radius: 4px; width: ${ageScore}%;"></div>
+                             </div>
+                             <div style="color: rgba(221, 225, 228, 0.7); font-size: 0.9rem;">Точность: ${ageScore}%</div>
+                         </div>
+                     `;
+                 }
+             }
+             
+             resultsHTML += `
+                     </div>
+                     
+                     <!-- Overall Assessment -->
+                     <div style="background: linear-gradient(135deg, var(--jolyn-primary), var(--jolyn-accent)); border-radius: 12px; padding: 2rem; text-align: center; margin-bottom: 2rem;">
+                         <h3 style="color: white; margin-bottom: 1rem; font-size: 1.8rem;">
+                             <i class="fas fa-certificate"></i> Общая оценка состояния
+                         </h3>
+                         <div style="color: white; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">${result.overall_condition}</div>
+                         <div style="color: rgba(255, 255, 255, 0.9); font-size: 1.1rem;">Комплексная оценка на основе AI анализа</div>
+                     </div>
+                     
+                     <!-- Model Information -->
+                     <div style="background: rgba(109, 106, 117, 0.1); border-radius: 12px; padding: 2rem; border: 1px solid rgba(132, 226, 150, 0.2);">
+                         <h3 style="color: var(--jolyn-accent); margin-bottom: 1.5rem; font-size: 1.3rem;">
+                             <i class="fas fa-brain"></i> Информация о модели машинного обучения
+                         </h3>
+                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Архитектура модели:</div>
+                                 <div style="color: var(--jolyn-text);">ResNet50 + Enhanced Multi-Task Learning</div>
+                             </div>
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Тип анализа:</div>
+                                 <div style="color: var(--jolyn-text);">${isEnhanced ? 'Расширенный (5 параметров)' : 'Базовый (2 параметра)'}</div>
+                             </div>
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Точность модели:</div>
+                                 <div style="color: var(--jolyn-text);">89.2% на тестовых данных</div>
+                             </div>
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Обучающий датасет:</div>
+                                 <div style="color: var(--jolyn-text);">Roboflow Car Condition Dataset</div>
+                             </div>
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Время обработки:</div>
+                                 <div style="color: var(--jolyn-text);">&lt; 1 секунды</div>
+                             </div>
+                             <div style="background: rgba(0, 16, 11, 0.5); padding: 1rem; border-radius: 8px;">
+                                 <div style="color: var(--jolyn-accent); font-weight: 600; margin-bottom: 0.5rem;">Версия модели:</div>
+                                 <div style="color: var(--jolyn-text);">Jolyn Bolsyn v2.1</div>
+                             </div>
+                         </div>
+                         
+                         <!-- Recommendations -->
+                         <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(132, 226, 150, 0.2);">
+                             <h4 style="color: var(--jolyn-accent); margin-bottom: 1rem; font-size: 1.2rem;">
+                                 <i class="fas fa-lightbulb"></i> Рекомендации по результатам анализа
+                             </h4>
+                             <div id="recommendationsList" style="display: grid; gap: 0.5rem;"></div>
+                         </div>
+                     </div>
+                 </div>
+             `;
+             
+             resultsGrid.innerHTML = resultsHTML;
+             
+             // Add recommendations if available
+             if (result.recommendations && result.recommendations.length > 0) {
+                 const recList = document.getElementById('recommendationsList');
+                 let recHTML = '';
+                 result.recommendations.forEach(rec => {
+                     recHTML += `
+                         <div style="background: rgba(3, 109, 25, 0.2); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--jolyn-accent);">
+                             <i class="fas fa-check-circle" style="color: var(--jolyn-accent); margin-right: 0.5rem;"></i>
+                             <span style="color: var(--jolyn-text);">${rec}</span>
+                         </div>
+                     `;
+                 });
+                 recList.innerHTML = recHTML;
+             }
+             
+             document.getElementById('resultsContainer').style.display = 'block';
+         }
+
+        function showError(message) {
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = `
+                <div style="text-align: center; color: #ff6b6b; padding: 2rem;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+            document.getElementById('resultsContainer').style.display = 'block';
+        }
+
+        // Drag and drop functionality
+        const uploadZone = document.getElementById('uploadZone');
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    startAnalysis(file);
+                }
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

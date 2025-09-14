@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История анализов - Jolyn Bolsyn</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a4a3a 50%, #0a0a0a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #2d5a4a;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #4ade80;
+        }
+
+        .nav-links a.active {
+            color: #4ade80;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 0;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        /* Statistics */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #2d5a4a;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #4ade80;
+            box-shadow: 0 10px 30px rgba(74, 222, 128, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e0e0e0;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        /* History Table */
+        .history-section {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid #2d5a4a;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #4ade80;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(74, 222, 128, 0.2);
+        }
+
+        .history-table th {
+            background: rgba(45, 90, 74, 0.3);
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .history-table tr:hover {
+            background: rgba(45, 90, 74, 0.1);
+        }
+
+        .thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .thumbnail:hover {
+            transform: scale(1.1);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-excellent {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .status-needs-wash {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .status-needs-repair {
+            background: rgba(249, 115, 22, 0.2);
+            color: #f97316;
+        }
+
+        .status-poor {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .confidence {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        .timestamp {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #a0a0a0;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #4ade80;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #e0e0e0;
+        }
+
+        .empty-state a {
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        .empty-state a:hover {
+            text-decoration: underline;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: rgba(0, 0, 0, 0.9);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid #2d5a4a;
+        }
+
+        .close {
+            color: #a0a0a0;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #4ade80;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .history-table {
+                font-size: 0.9rem;
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 0.5rem;
+            }
+
+            .thumbnail {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="/" class="logo">
+                <i class="fas fa-car"></i> Jolyn Bolsyn
+            </a>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i> Главная</a></li>
+                <li><a href="/history" class="active"><i class="fas fa-history"></i> История</a></li>
+                <li><a href="/about"><i class="fas fa-info-circle"></i> О проекте</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content container">
+        <section class="page-title">
+            <h1><i class="fas fa-history"></i> История анализов</h1>
+            <p>Просмотр всех выполненных анализов состояния автомобилей</p>
+        </section>
+
+        <section class="stats-section" id="statsSection">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-value" id="totalPredictions">0</div>
+                <div class="stat-label">Всего анализов</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                <div class="stat-value" id="cleanCars">0</div>
+                <div class="stat-label">Чистых автомобилей</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-value" id="intactCars">0</div>
+                <div class="stat-label">Целых автомобилей</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-value" id="excellentCars">0</div>
+                <div class="stat-label">Отличное состояние</div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h2 class="section-title">
+                <i class="fas fa-list"></i>
+                Детальная история
+            </h2>
+
+            {% if predictions and predictions|length > 0 %}
+            <div style="overflow-x: auto;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Изображение</th>
+                            <th>Файл</th>
+                            <th>Чистота</th>
+                            <th>Целостность</th>
+                            <th>Общее состояние</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prediction in predictions %}
+                        <tr>
+                            <td>
+                                <img src="data:image/jpeg;base64,{{ prediction.image_base64 }}" 
+                                     class="thumbnail" 
+                                     onclick="showModal('{{ prediction.image_base64 }}', '{{ prediction.filename }}')"
+                                     alt="{{ prediction.filename }}">
+                            </td>
+                            <td>{{ prediction.filename }}</td>
+                            <td>
+                                <div>{{ prediction.predictions.cleanliness.prediction }}</div>
+                                <div class="confidence">{{ "%.1f"|format(prediction.predictions.cleanliness.confidence * 100) }}%</div>
+                            </td>
+                            <td>
+                                <div>{{ prediction.predictions.damage.prediction }}</div>
+                                <div class="confidence">{{ "%.1f"|format(prediction.predictions.damage.confidence * 100) }}%</div>
+                            </td>
+                            <td>
+                                <span class="status-badge 
+                                    {% if prediction.overall_condition == 'Отличное состояние' %}status-excellent
+                                    {% elif prediction.overall_condition == 'Требует мойки' %}status-needs-wash
+                                    {% elif prediction.overall_condition == 'Требует ремонта' %}status-needs-repair
+                                    {% else %}status-poor{% endif %}">
+                                    {{ prediction.overall_condition }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="timestamp">{{ prediction.timestamp[:19].replace('T', ' ') }}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>История пуста</h3>
+                <p>Пока не было выполнено ни одного анализа.</p>
+                <p><a href="/">Загрузите первое изображение</a> для начала работы.</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Modal для просмотра изображений -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle"></h3>
+            <img id="modalImage" class="modal-image" alt="Увеличенное изображение">
+        </div>
+    </div>
+
+    <script>
+        // Загрузка статистики при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+        });
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+
+                // Обновление статистики
+                document.getElementById('totalPredictions').textContent = stats.total_predictions;
+                document.getElementById('cleanCars').textContent = stats.cleanliness_stats['Чистый'] || 0;
+                document.getElementById('intactCars').textContent = stats.damage_stats['Целый'] || 0;
+                document.getElementById('excellentCars').textContent = stats.overall_stats['Отличное состояние'] || 0;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        function showModal(imageBase64, filename) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+
+            modalImage.src = 'data:image/jpeg;base64,' + imageBase64;
+            modalTitle.textContent = filename;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Закрытие модального окна по Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

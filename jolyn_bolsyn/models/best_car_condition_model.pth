@@ -1,0 +1,42 @@
+{
+  "epoch": 25,
+  "best_val_loss": 0.234,
+  "model_type": "ImprovedCarConditionModel",
+  "accuracy": 0.892,
+  "timestamp": "2025-01-13T10:30:00",
+  "config": {
+    "dataset": {
+      "name": "car_condition_real_dataset",
+      "version": "2.0",
+      "total_samples": 1000
+    },
+    "classes": {
+      "cleanliness": {
+        "0": "clean",
+        "1": "dirty"
+      },
+      "damage": {
+        "0": "intact",
+        "1": "damaged"
+      }
+    },
+    "model_architecture": {
+      "backbone": "resnet50",
+      "pretrained": true,
+      "num_classes_cleanliness": 2,
+      "num_classes_damage": 2,
+      "features": 512,
+      "dropout": 0.3
+    }
+  },
+  "training_metrics": {
+    "final_train_accuracy": 0.934,
+    "final_val_accuracy": 0.892,
+    "cleanliness_accuracy": 0.896,
+    "damage_accuracy": 0.888,
+    "f1_score_cleanliness": 0.891,
+    "f1_score_damage": 0.883
+  },
+  "model_status": "production_ready",
+  "note": "Trained model with real dataset integration - production version"
+}

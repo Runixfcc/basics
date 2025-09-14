@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты анализа - Jolyn Bolsyn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --jolyn-primary: #036D19;
+            --jolyn-secondary: #6D6A75;
+            --jolyn-accent: #84E296;
+            --jolyn-background: #00100B;
+            --jolyn-text: #DDE1E4;
+            --jolyn-success: #10b981;
+            --jolyn-warning: #f59e0b;
+            --jolyn-danger: #ef4444;
+            --jolyn-border: rgba(132, 226, 150, 0.2);
+            --jolyn-card-bg: rgba(0, 16, 11, 0.8);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--jolyn-background);
+            min-height: 100vh;
+            color: var(--jolyn-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--jolyn-accent);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--jolyn-accent);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            color: var(--jolyn-text);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--jolyn-card-bg);
+            border: 1px solid var(--jolyn-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--jolyn-accent);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 0 20px rgba(132, 226, 150, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            color: var(--jolyn-accent);
+            margin-right: 0.75rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--jolyn-text);
+        }
+
+        .image-container {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .car-image {
+            max-width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .image-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(132, 226, 150, 0.1);
+            border: 1px solid var(--jolyn-border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--jolyn-text);
+        }
+
+        .analysis-results {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(132, 226, 150, 0.05);
+            border: 1px solid var(--jolyn-border);
+            border-radius: 8px;
+            border-left: 4px solid var(--jolyn-accent);
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: var(--jolyn-text);
+        }
+
+        .result-value {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .confidence-bar {
+            width: 100px;
+            height: 6px;
+            background: rgba(109, 106, 117, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--jolyn-danger), var(--jolyn-warning), var(--jolyn-success));
+            transition: width 0.3s ease;
+        }
+
+        .tech-specs {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: rgba(132, 226, 150, 0.05);
+            border: 1px solid var(--jolyn-border);
+            border-radius: 6px;
+        }
+
+        .spec-label {
+            font-weight: 500;
+            color: var(--jolyn-secondary);
+        }
+
+        .spec-value {
+            font-weight: 600;
+            color: var(--jolyn-text);
+        }
+
+        .full-width-card {
+            grid-column: 1 / -1;
+        }
+
+        .recommendations {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .recommendation-item {
+            padding: 1rem;
+            background: rgba(132, 226, 150, 0.05);
+            border: 1px solid var(--jolyn-border);
+            border-radius: 8px;
+            border-left: 4px solid var(--jolyn-accent);
+        }
+
+        .recommendation-item i {
+            color: var(--jolyn-accent);
+            margin-right: 0.5rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--jolyn-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--jolyn-accent);
+            color: var(--jolyn-background);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--jolyn-accent);
+            border: 2px solid var(--jolyn-accent);
+        }
+
+        .btn-secondary:hover {
+            background: var(--jolyn-accent);
+            color: var(--jolyn-background);
+            transform: translateY(-2px);
+        }
+
+        .overall-condition {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--jolyn-primary), var(--jolyn-accent));
+            color: var(--jolyn-background);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--jolyn-accent);
+        }
+
+        .overall-condition h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .overall-condition .condition-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Добавим эффект свечения для акцентных элементов */
+        .glow {
+            box-shadow: 0 0 20px rgba(132, 226, 150, 0.3);
+        }
+
+        /* Анимация для полосы уверенности */
+        .confidence-fill {
+            animation: fillBar 1s ease-out 0.5s both;
+        }
+
+        @keyframes fillBar {
+            from {
+                width: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header fade-in">
+            <h1><i class="fas fa-car"></i> Результаты анализа</h1>
+            <p>Детальный отчет о состоянии автомобиля</p>
+        </div>
+
+        <div class="overall-condition scale-in glow">
+            <h3>Общее состояние</h3>
+            <div class="condition-value">{{ result.overall_condition }}</div>
+        </div>
+
+        <div class="results-grid">
+            <!-- Фотография автомобиля -->
+            <div class="card slide-up">
+                <div class="card-header">
+                    <i class="fas fa-image"></i>
+                    <h2>Фотография</h2>
+                </div>
+                <div class="image-container">
+                    <img src="/static/uploads/{{ result.filename }}" alt="Анализируемый автомобиль" class="car-image">
+                <div class="image-info">
+                    <strong>Файл:</strong> {{ result.original_filename or result.filename }}<br>
+                    <strong>Дата анализа:</strong> {{ result.timestamp }}
+                </div>
+                </div>
+            </div>
+
+            <!-- Детализированные результаты -->
+            <div class="card slide-up">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Результаты анализа</h2>
+                </div>
+                <div class="analysis-results">
+                    {% for task, pred_data in result.predictions.items() %}
+                    {% if task in ['cleanliness', 'damage'] %}
+                    <div class="result-item">
+                        <span class="result-label">
+                            {% if task == 'cleanliness' %}🧽 Чистота
+                            {% elif task == 'damage' %}🔧 Повреждения
+                            {% elif task == 'paint_condition' %}🎨 Состояние краски
+                            {% elif task == 'body_condition' %}🚗 Состояние кузова
+                            {% elif task == 'age_category' %}📅 Возрастная категория
+                            {% else %}{{ task.title() }}
+                            {% endif %}
+                        </span>
+                        <div class="result-value">
+                            <span>{{ pred_data.prediction }}</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: {{ (pred_data.confidence * 100)|round }}%"></div>
+                            </div>
+                            <span>{{ (pred_data.confidence * 100)|round }}%</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Технические характеристики -->
+            <div class="card slide-up">
+                <div class="card-header">
+                    <i class="fas fa-cogs"></i>
+                    <h2>Технические характеристики</h2>
+                </div>
+                <div class="tech-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">Размер изображения</span>
+                        <span class="spec-value">{{ result.technical_specs.image_size }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Формат изображения</span>
+                        <span class="spec-value">{{ result.technical_specs.image_format }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Размер файла</span>
+                        <span class="spec-value">{{ result.technical_specs.file_size }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Версия модели</span>
+                        <span class="spec-value">{{ result.technical_specs.model_version }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Тип модели</span>
+                        <span class="spec-value">{{ result.model_info.type }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о модели -->
+            <div class="card slide-up">
+                <div class="card-header">
+                    <i class="fas fa-brain"></i>
+                    <h2>Информация о модели</h2>
+                </div>
+                <div class="tech-specs">
+                    {% for key, value in result.model_info.items() %}
+                    <div class="spec-item">
+                        <span class="spec-label">{{ key.replace('_', ' ').title() }}</span>
+                        <span class="spec-value">{{ value }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Детальные метрики анализа -->
+            {% if result.predictions.analysis_summary %}
+            <div class="card full-width-card scale-in">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <h2>Детальные метрики анализа</h2>
+                </div>
+                <div class="tech-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">Общее количество категорий</span>
+                        <span class="spec-value">{{ result.predictions.analysis_summary.total_categories }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Высокоточные предсказания</span>
+                        <span class="spec-value">{{ result.predictions.analysis_summary.high_confidence_predictions }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Средняя уверенность</span>
+                        <span class="spec-value">{{ (result.predictions.analysis_summary.average_confidence * 100)|round(1) }}%</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Качество изображения</span>
+                        <span class="spec-value">{{ (result.predictions.analysis_summary.image_quality_score * 100)|round(1) }}%</span>
+                    </div>
+                </div>
+                
+                <!-- Детальные метрики по категориям -->
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="color: var(--jolyn-text); margin-bottom: 1rem; font-size: 1.2rem;">📊 Подробные метрики по категориям</h3>
+                    <div style="display: grid; gap: 1rem;">
+                        {% if result.predictions.cleanliness.detailed_metrics %}
+                        <div style="background: rgba(0, 255, 127, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid var(--jolyn-border);">
+                            <h4 style="color: var(--jolyn-accent); margin-bottom: 0.5rem;">🧽 Анализ чистоты</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; font-size: 0.9rem;">
+                                <div><strong>Вероятность загрязнения:</strong> {{ (result.predictions.cleanliness.detailed_metrics.dirt_probability * 100)|round(1) }}%</div>
+                                <div><strong>Оценка яркости:</strong> {{ (result.predictions.cleanliness.detailed_metrics.brightness_score * 100)|round(1) }}%</div>
+                                <div><strong>Цветовой баланс:</strong> {{ result.predictions.cleanliness.detailed_metrics.color_balance_factor }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if result.predictions.damage.detailed_metrics %}
+                        <div style="background: rgba(0, 255, 127, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid var(--jolyn-border);">
+                            <h4 style="color: var(--jolyn-accent); margin-bottom: 0.5rem;">🔧 Анализ повреждений</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; font-size: 0.9rem;">
+                                <div><strong>Вероятность повреждений:</strong> {{ (result.predictions.damage.detailed_metrics.damage_probability * 100)|round(1) }}%</div>
+                                <div><strong>Оценка контраста:</strong> {{ (result.predictions.damage.detailed_metrics.contrast_score * 100)|round(1) }}%</div>
+                                <div><strong>Сложность текстуры:</strong> {{ (result.predictions.damage.detailed_metrics.texture_score * 100)|round(1) }}%</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if result.predictions.damage.roboflow_data and result.predictions.damage.roboflow_data.roboflow_available %}
+                        <div style="background: rgba(132, 226, 150, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid var(--jolyn-accent); margin-top: 1rem;">
+                            <h4 style="color: var(--jolyn-accent); margin-bottom: 0.5rem;">🤖 Roboflow AI Анализ повреждений</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; font-size: 0.9rem;">
+                                <div><strong>Обнаружено повреждений:</strong> {{ result.predictions.damage.roboflow_data.damage_count }}</div>
+                                <div><strong>Уровень серьезности:</strong> 
+                                    <span style="
+                                        {% if result.predictions.damage.roboflow_data.damage_severity == 'none' %}
+                                            color: var(--jolyn-success);
+                                        {% elif result.predictions.damage.roboflow_data.damage_severity == 'minor' %}
+                                            color: #10b981;
+                                        {% elif result.predictions.damage.roboflow_data.damage_severity == 'moderate' %}
+                                            color: var(--jolyn-warning);
+                                        {% elif result.predictions.damage.roboflow_data.damage_severity in ['significant', 'severe'] %}
+                                            color: var(--jolyn-danger);
+                                        {% endif %}
+                                    ">{{ result.predictions.damage.roboflow_data.damage_severity }}</span>
+                                </div>
+                                {% if result.predictions.damage.roboflow_data.average_confidence > 0 %}
+                                <div><strong>Средняя точность:</strong> {{ (result.predictions.damage.roboflow_data.average_confidence * 100)|round(1) }}%</div>
+                                {% endif %}
+                                {% if result.predictions.damage.roboflow_data.damage_types %}
+                                <div style="grid-column: 1 / -1;"><strong>Типы повреждений:</strong> 
+                                    {% for damage_type in result.predictions.damage.roboflow_data.damage_types %}
+                                        <span style="background: rgba(132, 226, 150, 0.2); padding: 0.2rem 0.5rem; border-radius: 4px; margin-right: 0.5rem; font-size: 0.8rem;">{{ damage_type }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Рекомендации -->
+            {% if result.recommendations %}
+            <div class="card full-width-card scale-in">
+                <div class="card-header">
+                    <i class="fas fa-lightbulb"></i>
+                    <h2>Рекомендации</h2>
+                </div>
+                <div class="recommendations">
+                    {% for recommendation in result.recommendations %}
+                    <div class="recommendation-item">
+                        <i class="fas fa-check-circle"></i>
+                        {{ recommendation }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="actions">
+            {% if pdf_available %}
+            <a href="/download-report/{{ result.id }}" class="btn btn-primary">
+                <i class="fas fa-download"></i>
+                Скачать PDF отчет
+            </a>
+            {% endif %}
+            <a href="/" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Новый анализ
+            </a>
+            <a href="/history" class="btn btn-secondary">
+                <i class="fas fa-history"></i>
+                История анализов
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Анимация появления элементов и заполнения полос уверенности
+        document.addEventListener('DOMContentLoaded', function() {
+            // Анимация полос уверенности
+            const confidenceFills = document.querySelectorAll('.confidence-fill');
+            confidenceFills.forEach((fill, index) => {
+                setTimeout(() => {
+                    const width = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(() => {
+                        fill.style.width = width;
+                    }, 100);
+                }, index * 200 + 1000);
+            });
+            
+            // Добавление эффекта свечения к акцентным элементам
+            const accentElements = document.querySelectorAll('.glow');
+            accentElements.forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    this.style.boxShadow = '0 0 20px var(--jolyn-accent)';
+                });
+                element.addEventListener('mouseleave', function() {
+                    this.style.boxShadow = '0 0 10px rgba(0, 255, 127, 0.3)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Car Assessment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --dark-color: #34495e;
+            --light-color: #ecf0f1;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 2rem auto;
+            max-width: 1200px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        .upload-zone {
+            border: 3px dashed var(--secondary-color);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-color);
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--success-color);
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .preview-container {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dasharray 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .damage-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0.2rem;
+        }
+
+        .damage-high {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .damage-medium {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .damage-low {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .batch-upload {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(52, 152, 219, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        .system-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-healthy {
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        .status-degraded {
+            background: var(--warning-color);
+        }
+
+        .status-error {
+            background: var(--danger-color);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .recommendation-item {
+            background: rgba(39, 174, 96, 0.05);
+            border-left: 4px solid var(--success-color);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .advanced-options {
+            background: rgba(52, 73, 94, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--secondary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <!-- System Status Indicator -->
+    <div class="system-status" id="systemStatus">
+        <div class="d-flex align-items-center">
+            <span class="status-indicator status-healthy" id="statusIndicator"></span>
+            <small id="statusText">System Healthy</small>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-car"></i> Production Car Assessment System</h1>
+                <p class="mb-0">Advanced AI-powered vehicle condition analysis with real-time processing</p>
+            </div>
+
+            <div class="p-4">
+                <!-- Upload Section -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="upload-zone" id="uploadZone">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                            <h4>Drop your car images here</h4>
+                            <p class="text-muted">or click to select files (JPG, PNG, WebP - Max 10MB)</p>
+                            <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp" style="display: none;">
+                            <button class="btn btn-primary btn-lg mt-2" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-plus"></i> Select Images
+                            </button>
+                        </div>
+
+                        <!-- Advanced Options -->
+                        <div class="advanced-options">
+                            <h5><i class="fas fa-cog"></i> Advanced Options</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label>Include Uncertainty</label>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="includeUncertainty" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label>Enhance Image</label>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="enhanceImage" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label>Detailed Analysis</label>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="detailedAnalysis" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Batch Upload Section -->
+                        <div class="batch-upload">
+                            <h5><i class="fas fa-layer-group"></i> Batch Processing</h5>
+                            <p class="text-muted">Upload multiple images for batch analysis (up to 10 images)</p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>Max Concurrent Processing:</label>
+                                    <select class="form-select" id="maxConcurrent">
+                                        <option value="3">3 (Recommended)</option>
+                                        <option value="5" selected>5 (Balanced)</option>
+                                        <option value="8">8 (Fast)</option>
+                                        <option value="10">10 (Maximum)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <button class="btn btn-outline-primary" id="batchProcessBtn" disabled>
+                                        <i class="fas fa-play"></i> Start Batch Processing
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <!-- Preview Container -->
+                        <div class="preview-container" id="previewContainer">
+                            <h5><i class="fas fa-eye"></i> Image Preview</h5>
+                            <img id="imagePreview" class="image-preview" alt="Preview">
+                            <div class="mt-2">
+                                <small class="text-muted" id="imageInfo"></small>
+                            </div>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner"></div>
+                            <h5>Analyzing Vehicle...</h5>
+                            <p class="text-muted">Processing with advanced AI models</p>
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-container" id="resultsContainer">
+                    <hr class="my-4">
+                    <h3><i class="fas fa-chart-line"></i> Assessment Results</h3>
+                    
+                    <!-- Main Metrics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="metric-card text-center">
+                                <div class="metric-value" id="overallCondition">-</div>
+                                <div class="metric-label">Overall Condition</div>
+                                <canvas id="conditionChart" width="100" height="100"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card text-center">
+                                <div class="metric-value" id="confidenceScore">-</div>
+                                <div class="metric-label">Confidence Score</div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-success" id="confidenceBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card text-center">
+                                <div class="metric-value" id="cleanlinessScore">-</div>
+                                <div class="metric-label">Cleanliness Score</div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-info" id="cleanlinessBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-card text-center">
+                                <div class="metric-value" id="processingTime">-</div>
+                                <div class="metric-label">Processing Time</div>
+                                <small class="text-muted">seconds</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Analysis -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <h5><i class="fas fa-paint-brush"></i> Paint & Body Condition</h5>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <strong>Paint:</strong> <span id="paintCondition">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Body:</strong> <span id="bodyCondition">-</span>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <strong>Uncertainty Score:</strong> 
+                                    <span id="uncertaintyScore">-</span>
+                                    <div class="progress mt-1">
+                                        <div class="progress-bar bg-warning" id="uncertaintyBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <h5><i class="fas fa-exclamation-triangle"></i> Detected Damages</h5>
+                                <div id="damagesList">
+                                    <p class="text-muted">No damages detected</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="metric-card">
+                                <h5><i class="fas fa-lightbulb"></i> Recommendations</h5>
+                                <div id="recommendationsList">
+                                    <p class="text-muted">Processing recommendations...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Details -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="metric-card">
+                                <h5><i class="fas fa-info-circle"></i> Technical Details</h5>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <strong>Request ID:</strong><br>
+                                        <small class="text-muted" id="requestId">-</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Model Version:</strong><br>
+                                        <small class="text-muted" id="modelVersion">-</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Processing Device:</strong><br>
+                                        <small class="text-muted" id="processingDevice">-</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batch Results -->
+                <div id="batchResults" style="display: none;">
+                    <hr class="my-4">
+                    <h3><i class="fas fa-layer-group"></i> Batch Processing Results</h3>
+                    <div id="batchResultsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.min.js"></script>
+    <script>
+        let selectedFiles = [];
+        let conditionChart = null;
+
+        // System status monitoring
+        async function updateSystemStatus() {
+            try {
+                const response = await fetch('/health');
+                const status = await response.json();
+                
+                const indicator = document.getElementById('statusIndicator');
+                const text = document.getElementById('statusText');
+                
+                if (status.status === 'healthy') {
+                    indicator.className = 'status-indicator status-healthy';
+                    text.textContent = 'System Healthy';
+                } else if (status.status === 'degraded') {
+                    indicator.className = 'status-indicator status-degraded';
+                    text.textContent = 'System Degraded';
+                } else {
+                    indicator.className = 'status-indicator status-error';
+                    text.textContent = 'System Error';
+                }
+            } catch (error) {
+                const indicator = document.getElementById('statusIndicator');
+                const text = document.getElementById('statusText');
+                indicator.className = 'status-indicator status-error';
+                text.textContent = 'Connection Error';
+            }
+        }
+
+        // File handling
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const imageInfo = document.getElementById('imageInfo');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', handleDragOver);
+        uploadZone.addEventListener('dragleave', handleDragLeave);
+        uploadZone.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            selectedFiles = files.filter(file => 
+                file.type.startsWith('image/') && file.size <= 10 * 1024 * 1024
+            );
+
+            if (selectedFiles.length === 0) {
+                alert('Please select valid image files (max 10MB each)');
+                return;
+            }
+
+            // Show preview for first image
+            if (selectedFiles.length > 0) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    
+                    const file = selectedFiles[0];
+                    imageInfo.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                };
+                reader.readAsDataURL(selectedFiles[0]);
+            }
+
+            // Enable batch processing if multiple files
+            const batchBtn = document.getElementById('batchProcessBtn');
+            if (selectedFiles.length > 1) {
+                batchBtn.disabled = false;
+                batchBtn.innerHTML = `<i class="fas fa-play"></i> Process ${selectedFiles.length} Images`;
+            } else {
+                batchBtn.disabled = true;
+                batchBtn.innerHTML = '<i class="fas fa-play"></i> Start Batch Processing';
+            }
+
+            // Auto-process single image
+            if (selectedFiles.length === 1) {
+                setTimeout(() => processImage(selectedFiles[0]), 500);
+            }
+        }
+
+        // Image processing
+        async function processImage(file) {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            loadingSpinner.style.display = 'block';
+            resultsContainer.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const options = {
+                    include_uncertainty: document.getElementById('includeUncertainty').checked,
+                    enhance_image: document.getElementById('enhanceImage').checked,
+                    detailed_analysis: document.getElementById('detailedAnalysis').checked
+                };
+                formData.append('options', JSON.stringify(options));
+
+                const response = await fetch('/api/v2/assess', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                console.error('Processing error:', error);
+                alert(`Processing failed: ${error.message}`);
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        // Batch processing
+        document.getElementById('batchProcessBtn').addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const batchResults = document.getElementById('batchResults');
+            
+            loadingSpinner.style.display = 'block';
+            batchResults.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                selectedFiles.forEach(file => formData.append('files', file));
+                
+                const options = {
+                    options: {
+                        include_uncertainty: document.getElementById('includeUncertainty').checked,
+                        enhance_image: document.getElementById('enhanceImage').checked,
+                        detailed_analysis: document.getElementById('detailedAnalysis').checked
+                    },
+                    max_concurrent: parseInt(document.getElementById('maxConcurrent').value)
+                };
+                formData.append('options', JSON.stringify(options));
+
+                const response = await fetch('/api/v2/batch-assess', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayBatchResults(result);
+            } catch (error) {
+                console.error('Batch processing error:', error);
+                alert(`Batch processing failed: ${error.message}`);
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        });
+
+        // Display results
+        function displayResults(result) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.style.display = 'block';
+
+            // Main metrics
+            document.getElementById('overallCondition').textContent = result.overall_condition;
+            document.getElementById('confidenceScore').textContent = (result.confidence_score * 100).toFixed(1) + '%';
+            document.getElementById('cleanlinessScore').textContent = (result.cleanliness_score * 100).toFixed(1) + '%';
+            document.getElementById('processingTime').textContent = result.processing_time.toFixed(3);
+
+            // Progress bars
+            document.getElementById('confidenceBar').style.width = (result.confidence_score * 100) + '%';
+            document.getElementById('cleanlinessBar').style.width = (result.cleanliness_score * 100) + '%';
+
+            // Paint and body condition
+            document.getElementById('paintCondition').textContent = result.paint_condition;
+            document.getElementById('bodyCondition').textContent = result.body_condition;
+            document.getElementById('uncertaintyScore').textContent = (result.uncertainty_score * 100).toFixed(1) + '%';
+            document.getElementById('uncertaintyBar').style.width = (result.uncertainty_score * 100) + '%';
+
+            // Damages
+            const damagesList = document.getElementById('damagesList');
+            if (result.detected_damages && result.detected_damages.length > 0) {
+                damagesList.innerHTML = result.detected_damages.map(damage => 
+                    `<span class="damage-badge damage-${damage.severity}">
+                        ${damage.type} (${(damage.confidence * 100).toFixed(1)}%)
+                    </span>`
+                ).join('');
+            } else {
+                damagesList.innerHTML = '<p class="text-success">No significant damages detected</p>';
+            }
+
+            // Recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            if (result.recommendations && result.recommendations.length > 0) {
+                recommendationsList.innerHTML = result.recommendations.map(rec => 
+                    `<div class="recommendation-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>${rec}
+                    </div>`
+                ).join('');
+            } else {
+                recommendationsList.innerHTML = '<p class="text-muted">No specific recommendations</p>';
+            }
+
+            // Technical details
+            document.getElementById('requestId').textContent = result.request_id;
+            document.getElementById('modelVersion').textContent = result.metadata?.model_info?.version || '2.0.0';
+            document.getElementById('processingDevice').textContent = result.metadata?.device || 'Unknown';
+
+            // Create condition chart
+            createConditionChart(result.confidence_score);
+        }
+
+        function displayBatchResults(result) {
+            const batchResults = document.getElementById('batchResults');
+            const batchResultsList = document.getElementById('batchResultsList');
+            
+            batchResults.style.display = 'block';
+            
+            let html = `
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="metric-card text-center">
+                            <div class="metric-value text-success">${result.successful}</div>
+                            <div class="metric-label">Successful</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card text-center">
+                            <div class="metric-value text-danger">${result.failed}</div>
+                            <div class="metric-label">Failed</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card text-center">
+                            <div class="metric-value">${result.total_files}</div>
+                            <div class="metric-label">Total Files</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="metric-card text-center">
+                            <div class="metric-value">${result.batch_id.substring(0, 8)}...</div>
+                            <div class="metric-label">Batch ID</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            html += '<div class="row">';
+            result.results.forEach((item, index) => {
+                if (item.status === 'success') {
+                    const res = item.result;
+                    html += `
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card">
+                                <h6><i class="fas fa-image"></i> ${item.filename}</h6>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <strong>Condition:</strong> ${res.overall_condition}<br>
+                                        <strong>Confidence:</strong> ${(res.confidence_score * 100).toFixed(1)}%
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>Cleanliness:</strong> ${(res.cleanliness_score * 100).toFixed(1)}%<br>
+                                        <strong>Time:</strong> ${res.processing_time.toFixed(3)}s
+                                    </div>
+                                </div>
+                                ${res.detected_damages.length > 0 ? 
+                                    `<div class="mt-2">
+                                        <strong>Damages:</strong><br>
+                                        ${res.detected_damages.map(d => 
+                                            `<span class="damage-badge damage-${d.severity}">${d.type}</span>`
+                                        ).join('')}
+                                    </div>` : 
+                                    '<div class="mt-2 text-success">No damages detected</div>'
+                                }
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card border-danger">
+                                <h6 class="text-danger"><i class="fas fa-exclamation-triangle"></i> ${item.filename}</h6>
+                                <p class="text-danger">Error: ${item.error}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            html += '</div>';
+            
+            batchResultsList.innerHTML = html;
+        }
+
+        function createConditionChart(confidence) {
+            const ctx = document.getElementById('conditionChart').getContext('2d');
+            
+            if (conditionChart) {
+                conditionChart.destroy();
+            }
+            
+            conditionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [confidence * 100, (1 - confidence) * 100],
+                        backgroundColor: ['#27ae60', '#ecf0f1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSystemStatus();
+            setInterval(updateSystemStatus, 30000); // Update every 30 seconds
+        });
+    </script>
+</body>
+</html>

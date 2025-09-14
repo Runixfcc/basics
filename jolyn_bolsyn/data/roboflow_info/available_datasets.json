@@ -1,0 +1,29 @@
+{
+  "rust_scratch": {
+    "url": "https://universe.roboflow.com/seva-at1qy/rust-and-scrach",
+    "description": "Rust and Scratch Dataset - датасет с изображениями ржавчины и царапин на автомобилях",
+    "classes": ["rust", "scratch", "clean"],
+    "suitable_for": "Определение повреждений и коррозии",
+    "project_workspace": "seva-at1qy",
+    "project_name": "rust-and-scrach",
+    "integration_status": "ready_for_download"
+  },
+  "car_damage": {
+    "url": "https://universe.roboflow.com/carpro/car-scratch-and-dent",
+    "description": "Car Scratch and Dent Dataset - датасет с царапинами и вмятинами",
+    "classes": ["scratch", "dent", "clean"],
+    "suitable_for": "Классификация типов повреждений",
+    "project_workspace": "carpro",
+    "project_name": "car-scratch-and-dent",
+    "integration_status": "ready_for_download"
+  },
+  "car_scratch": {
+    "url": "https://universe.roboflow.com/project-kmnth/car-scratch-xgxzs",
+    "description": "Car Scratch Dataset - специализированный датасет царапин",
+    "classes": ["scratch", "clean"],
+    "suitable_for": "Бинарная классификация царапин",
+    "project_workspace": "project-kmnth",
+    "project_name": "car-scratch-xgxzs",
+    "integration_status": "ready_for_download"
+  }
+}
